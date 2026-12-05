@@ -1,13 +1,11 @@
-import { FaArrowCircleLeft } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
+import { FiArrowLeft } from 'react-icons/fi'
 
-// NOTE: here navigate the user in the history stack for a true 'back' button
-
-const BackButton = () => {
+const BackButton = ({ label = 'Back' }) => {
   const navigate = useNavigate()
   return (
-    <button className='btn btn-reverse btn-back' onClick={() => navigate(-1)}>
-      <FaArrowCircleLeft /> Back
+    <button className='btn btn-ghost btn-sm back-btn' onClick={() => navigate(-1)}>
+      <FiArrowLeft /> {label}
     </button>
   )
 }

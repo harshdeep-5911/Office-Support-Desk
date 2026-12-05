@@ -1,2 +1,23 @@
-node_modules
+# dependencies
+node_modules/
+
+# environment files: real config and secrets stay local.
+# Copy backend/.env.example to backend/.env and fill it in.
 .env
+.env.*
+!.env.example
+
+# builds and logs
+frontend/build/
+build/
+coverage/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json

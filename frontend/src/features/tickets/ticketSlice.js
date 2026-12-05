@@ -27,10 +27,10 @@ export const createTicket = createAsyncThunk(
 // Get user tickets
 export const getTickets = createAsyncThunk(
   'tickets/getAll',
-  async (_, thunkAPI) => {
+  async (all = false, thunkAPI) => {
     try {
       const token = thunkAPI.getState().auth.user.token
-      return await ticketService.getTickets(token)
+      return await ticketService.getTickets(token, all)
     } catch (error) {
       return thunkAPI.rejectWithValue(extractErrorMessage(error))
     }

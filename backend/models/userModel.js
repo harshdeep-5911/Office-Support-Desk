@@ -20,6 +20,8 @@ const userSchema = mongoose.Schema(
       required: true,
       default: false,
     },
+    // Support agents only: ticket categories they specialise in. Empty means "any category".
+    categories: { type: [String], default: [] },
   },
   {
     timestamps: true,

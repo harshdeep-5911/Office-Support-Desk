@@ -1,128 +1,95 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import { toast } from 'react-toastify'
-import { FaUser } from 'react-icons/fa'
-import { useSelector, useDispatch } from 'react-redux'
+import { FiAlertCircle, FiCheck, FiCircle } from 'react-icons/fi'
 import { register } from '../features/auth/authSlice'
-import Spinner from '../components/Spinner'
+import Logo from '../components/Logo'
+import AuthAside from '../components/AuthAside'
+import { PasswordField } from '../components/ui'
 
-function Register() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    password2: '',
-  })
+const RULES = [
+  ['8+ characters', (p) => p.length >= 8],
+  ['A letter', (p) => /[A-Za-z]/.test(p)],
+  ['A number', (p) => /\d/.test(p)],
+]
 
-  const { name, email, password, password2 } = formData
-
+export default function Register() {
+  const [form, setForm] = useState({ name: '', email: '', password: '', password2: '' })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  const { isLoading } = useSelector((state) => state.auth)
-
-  const onChange = (e) => {
-    setFormData((prevState) => ({
-      ...prevState,
-      [e.target.name]: e.target.value,
-    }))
+  const update = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+    setError('')
   }
-
- 
 
   const onSubmit = (e) => {
     e.preventDefault()
+    if (!form.name.trim()) return setError('Enter your full name.')
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(form.email.trim())) return setError('Enter a valid email address.')
+    if (!RULES.every(([, test]) => test(form.password))) return setError('Use at least 8 characters with a letter and a number.')
+    if (form.password !== form.password2) return setError("Passwords don't match.")
 
-    if (password !== password2) {
-      toast.error('Passwords do not match')
-    } else {
-      const userData = {
-        name,
-        email,
-        password,
-      }
-
-      dispatch(register(userData))
-        .unwrap()
-        .then((user) => {
-          
-          toast.success(`Registered new user - ${user.name}`)
-          navigate('/')
-        })
-        .catch(toast.error)
-    }
-  }
-
-  if (isLoading) {
-    return <Spinner />
+    setBusy(true)
+    dispatch(register({ name: form.name.trim(), email: form.email.trim(), password: form.password }))
+      .unwrap()
+      .then((user) => {
+        toast.success(`Account created. Welcome, ${user.name.split(' ')[0]}!`)
+        navigate('/dashboard')
+      })
+      .catch((msg) => setError(msg))
+      .finally(() => setBusy(false))
   }
 
   return (
-    <>
-      <section className='heading'>
-        <h1>
-          <FaUser /> Register
-        </h1>
-        <p>Please create an account</p>
-      </section>
-
-      <section className='form'>
-        <form onSubmit={onSubmit}>
-          <div className='form-group'>
-            <input
-              type='text'
-              className='form-control'
-              id='name'
-              name='name'
-              value={name}
-              onChange={onChange}
-              placeholder='Enter your name'
-              required
-            />
+    <div className='auth'>
+      <div className='auth-form'>
+        <form className='auth-card' onSubmit={onSubmit} noValidate>
+          <Logo />
+          <div>
+            <h1>Create your account</h1>
+            <p className='sub'>For raising tickets and grievances at your office.</p>
           </div>
-          <div className='form-group'>
-            <input
-              type='email'
-              className='form-control'
-              id='email'
-              name='email'
-              value={email}
-              onChange={onChange}
-              placeholder='Enter your email'
-              required
-            />
+          {error && (
+            <div className='form-error' role='alert'>
+              <FiAlertCircle /> {error}
+            </div>
+          )}
+          <div className='field'>
+            <label htmlFor='name'>Full name</label>
+            <input id='name' name='name' className='input' autoComplete='name' value={form.name} onChange={update} />
           </div>
-          <div className='form-group'>
-            <input
-              type='password'
-              className='form-control'
-              id='password'
-              name='password'
-              value={password}
-              onChange={onChange}
-              placeholder='Enter password'
-              required
-            />
+          <div className='field'>
+            <label htmlFor='email'>Work email</label>
+            <input id='email' name='email' type='email' className='input' autoComplete='email' value={form.email}
+              onChange={update} placeholder='you@company.com' />
           </div>
-          <div className='form-group'>
-            <input
-              type='password'
-              className='form-control'
-              id='password2'
-              name='password2'
-              value={password2}
-              onChange={onChange}
-              placeholder='Confirm password'
-              required
-            />
+          <div>
+            <PasswordField id='password' name='password' label='Password' autoComplete='new-password'
+              value={form.password} onChange={update} />
+            <div className='row small' style={{ marginTop: 6, gap: 14 }}>
+              {RULES.map(([label, test]) => {
+                const ok = test(form.password)
+                return (
+                  <span key={label} className='row' style={{ gap: 4, color: ok ? 'var(--ok)' : 'var(--muted)' }}>
+                    {ok ? <FiCheck /> : <FiCircle />} {label}
+                  </span>
+                )
+              })}
+            </div>
           </div>
-          <div className='form-group'>
-            <button className='btn btn-block'>Submit</button>
-          </div>
+          <PasswordField id='password2' name='password2' label='Confirm password' autoComplete='new-password'
+            value={form.password2} onChange={update} />
+          <button className='btn btn-lg btn-block' disabled={busy}>{busy ? 'Creating account...' : 'Create account'}</button>
+          <p className='auth-switch'>
+            Already registered? <Link to='/login'>Log in</Link>
+          </p>
         </form>
-      </section>
-    </>
+      </div>
+      <AuthAside />
+    </div>
   )
 }
-
-export default Register

@@ -6,6 +6,8 @@ const {
   createTicket,
   deleteTicket,
   updateTicket,
+  getSimilar,
+  markSelfSolved,
 } = require('../controllers/ticketController')
 
 const { protect } = require('../middleware/authMiddleware')
@@ -15,6 +17,8 @@ const noteRouter = require('./noteRoutes')
 router.use('/:ticketId/notes', noteRouter)
 
 router.route('/').get(protect, getTickets).post(protect, createTicket)
+router.get('/similar', protect, getSimilar)
+router.post('/self-solved', protect, markSelfSolved)
 
 router
   .route('/:id')

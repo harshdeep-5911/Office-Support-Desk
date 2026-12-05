@@ -15,12 +15,13 @@ const createTicket = async (ticketData, token) => {
   return response.data
 }
 
-// Get user tickets
-const getTickets = async (token) => {
+// Get tickets (admins can pass all = true to get everyone's tickets)
+const getTickets = async (token, all = false) => {
   const config = {
     headers: {
       Authorization: `Bearer ${token}`,
     },
+    params: all ? { all: 'true' } : undefined,
   }
 
   const response = await axios.get(API_URL, config)

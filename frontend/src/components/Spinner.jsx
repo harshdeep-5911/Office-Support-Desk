@@ -1,10 +1,5 @@
-// NOTE: here should be loadingSpinner on className of inner div
-function Spinner() {
-  return (
-    <div className='loadingSpinnerContainer'>
-      <div className='loadingSpinner'></div>
-    </div>
-  )
-}
+import { Loading } from './ui'
 
-export default Spinner
+export default function Spinner() {
+  return <Loading />
+}
